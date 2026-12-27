@@ -7,25 +7,25 @@ The book's own description of these files is in [[file:README][README]].
 
 * Progress
 
-** TODO 1. Equiv: Program Equivalence
-** TODO 2. Hoare: Hoare Logic, Part I
-** TODO 3. Hoare2: Hoare Logic, Part II
-** TODO 4. HoareAsLogic: Hoare Logic as a Logic
-** TODO 5. Smallstep: Small-step Operational Semantics
-** TODO 6. Types: Type Systems
-** TODO 7. Stlc: The Simply Typed Lambda-Calculus
-** TODO 8. StlcProp: Properties of STLC
-** TODO 9. MoreStlc: More on the Simply Typed Lambda-Calculus
-** TODO 10. Sub: Subtyping
-** TODO 11. Typechecking: A Typechecker for STLC
-** TODO 12. Records: Adding Records to STLC
-** TODO 13. References: Typing Mutable References
-** TODO 14. RecordSub: Subtyping with Records
-** TODO 15. Norm: Normalization of STLC
-** TODO 16. PE: Partial Evaluation
-** TODO 17. LibTactics: A Collection of Handy General-Purpose Tactics
-** TODO 18. UseTactics: Tactic Library for Rocq: A Gentle Introduction
-** TODO 19. UseAuto: Theory and Practice of Automation in Rocq Proofs
+** TODO 1. [[file:Equiv.v][Equiv]]: Program Equivalence
+** TODO 2. [[file:Hoare.v][Hoare]]: Hoare Logic, Part I
+** TODO 3. [[file:Hoare2.v][Hoare2]]: Hoare Logic, Part II
+** TODO 4. [[file:HoareAsLogic.v][HoareAsLogic]]: Hoare Logic as a Logic
+** TODO 5. [[file:Smallstep.v][Smallstep]]: Small-step Operational Semantics
+** TODO 6. [[file:Types.v][Types]]: Type Systems
+** TODO 7. [[file:Stlc.v][Stlc]]: The Simply Typed Lambda-Calculus
+** TODO 8. [[file:StlcProp.v][StlcProp]]: Properties of STLC
+** TODO 9. [[file:MoreStlc.v][MoreStlc]]: More on the Simply Typed Lambda-Calculus
+** TODO 10. [[file:Sub.v][Sub]]: Subtyping
+** TODO 11. [[file:Typechecking.v][Typechecking]]: A Typechecker for STLC
+** TODO 12. [[file:Records.v][Records]]: Adding Records to STLC
+** TODO 13. [[file:References.v][References]]: Typing Mutable References
+** TODO 14. [[file:RecordSub.v][RecordSub]]: Subtyping with Records
+** TODO 15. [[file:Norm.v][Norm]]: Normalization of STLC
+** TODO 16. [[file:PE.v][PE]]: Partial Evaluation
+** TODO 17. [[file:LibTactics.v][LibTactics]]: A Collection of Handy General-Purpose Tactics
+** TODO 18. [[file:UseTactics.v][UseTactics]]: Tactic Library for Rocq: A Gentle Introduction
+** TODO 19. [[file:UseAuto.v][UseAuto]]: Theory and Practice of Automation in Rocq Proofs
 
 * Building and grading a chapter
 
@@ -35,6 +35,7 @@ compiled first (=Maps.v= and =Imp.v= for =Equiv.v=).
 #+begin_src sh
 rocq compile -Q . PLF Equiv.v && rocq compile -Q . PLF EquivTest.v
 #+end_src
+
 
 A finished exercise shows up in the grader output as
 =Closed under the global context=, or with =functional_extensionality= as
