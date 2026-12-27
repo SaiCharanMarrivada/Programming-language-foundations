@@ -1,0 +1,41 @@
+#+title: Software Foundations, Vol. 2: Programming Language Foundations (my solutions)
+
+My work through [[https://softwarefoundations.cis.upenn.edu/plf-current/index.html][Programming Language Foundations]]
+in Rocq 9.2. It follows my solutions to
+[[https://github.com/SaiCharanMarrivada/logical-foundations][Logical Foundations]].
+The book's own description of these files is in [[file:README][README]].
+
+* Progress
+
+** TODO 1. Equiv: Program Equivalence
+** TODO 2. Hoare: Hoare Logic, Part I
+** TODO 3. Hoare2: Hoare Logic, Part II
+** TODO 4. HoareAsLogic: Hoare Logic as a Logic
+** TODO 5. Smallstep: Small-step Operational Semantics
+** TODO 6. Types: Type Systems
+** TODO 7. Stlc: The Simply Typed Lambda-Calculus
+** TODO 8. StlcProp: Properties of STLC
+** TODO 9. MoreStlc: More on the Simply Typed Lambda-Calculus
+** TODO 10. Sub: Subtyping
+** TODO 11. Typechecking: A Typechecker for STLC
+** TODO 12. Records: Adding Records to STLC
+** TODO 13. References: Typing Mutable References
+** TODO 14. RecordSub: Subtyping with Records
+** TODO 15. Norm: Normalization of STLC
+** TODO 16. PE: Partial Evaluation
+** TODO 17. LibTactics: A Collection of Handy General-Purpose Tactics
+** TODO 18. UseTactics: Tactic Library for Rocq: A Gentle Introduction
+** TODO 19. UseAuto: Theory and Practice of Automation in Rocq Proofs
+
+* Building and grading a chapter
+
+Each chapter loads the compiled chapters it imports, so those are
+compiled first (=Maps.v= and =Imp.v= for =Equiv.v=).
+
+#+begin_src sh
+rocq compile -Q . PLF Equiv.v && rocq compile -Q . PLF EquivTest.v
+#+end_src
+
+A finished exercise shows up in the grader output as
+=Closed under the global context=, or with =functional_extensionality= as
+its only axiom.

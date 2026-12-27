@@ -1,0 +1,10 @@
+# Rocq build output (regenerate with: rocq compile -Q . PLF X.v)
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+.lia.cache
+.nia.cache
+Makefile.coq
+Makefile.coq.conf
