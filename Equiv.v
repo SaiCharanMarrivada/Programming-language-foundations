@@ -818,7 +818,63 @@ Qed.
     that it is an equivalence and a counterexample showing it is not a
     congruence. *)
 
-(* FILL IN HERE *)
+Fixpoint union (l1 l2 : list string) :=
+  match l1 with
+  | [] => l2 
+  | x :: xs =>
+      let l := union xs l2 in
+      if existsb (String.eqb x) l then l
+      else x :: l
+  end.
+
+Fixpoint vars_aexp (a : aexp) : list string :=
+  match a with
+  | ANum _ => [] 
+  | AId v => [v]
+  | APlus a1 a2 | AMinus a1 a2 | AMult a1 a2 => union (vars_aexp a1) (vars_aexp a2)
+  end.
+
+Fixpoint vars_bexp (b : bexp) : list string :=
+ match b with
+ | BTrue | BFalse => []
+ | BNot b => vars_bexp b
+ | BAnd b1 b2 => union (vars_bexp b1) (vars_bexp b2)
+ | BEq a1 a2 | BLe a1 a2 | BGt a1 a2 | BNeq a1 a2 => union (vars_aexp a1) (vars_aexp a2)
+ end.
+
+Fixpoint vars_com (c : com) : list string :=
+  match c with
+  | <{skip}> => [] 
+  | <{x := a}> => union [x] (vars_aexp a) 
+  | <{c1 ; c2}> => union (vars_com c1) (vars_com c2)
+  | <{if b then c1 else c2 end}> => union (vars_bexp b) (union (vars_com c1) (vars_com c2))
+  | <{while b do body end}> => union (vars_bexp b) (vars_com body)
+  end.
+
+Definition nvars (c : com) : nat := length (vars_com c).
+
+Definition not_congr (c1 c2 : com) : Prop :=
+  nvars c1 = nvars c2.
+
+Theorem not_congr_refl (c : com) : not_congr c c. 
+Proof. reflexivity. Qed.
+
+Theorem not_congr_symm (c1 c2 : com) : not_congr c1 c2 -> not_congr c2 c1.
+Proof.
+  apply eq_sym.
+Qed.
+
+Theorem not_congr_trans (c1 c2 c3 : com) : not_congr c1 c2 -> not_congr c2 c3 -> not_congr c1 c3.
+Proof.
+  apply eq_trans.
+Qed.
+
+Example not_congr_counterexample
+  (h1 : not_congr <{X := 2}> <{Y := 3}>)
+  (h2 : not_congr <{Z := 3}> <{Y := 4}>) :
+  ~(not_congr <{X := 2; Z := 3}> <{Y := 3; Y := 4}>).
+Proof. discriminate. Qed.
+
 (* Do not modify the following line: *)
 Definition manual_grade_for_not_congr : option (nat*string) := None.
 (** [] *)
