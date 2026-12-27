@@ -761,7 +761,12 @@ Theorem CSeq_congruence : forall c1 c1' c2 c2',
   cequiv c1 c1' -> cequiv c2 c2' ->
   cequiv <{ c1;c2 }> <{ c1';c2' }>.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  unfold cequiv.
+  intros c1 c1' c2 c2' h1 h2.
+  split; intro h; inversion h; subst.
+  + econstructor; [rewrite <- h1 | rewrite <- h2]; eassumption.
+  + econstructor; [rewrite h1 | rewrite h2]; eassumption.
+Qed.
 (** [] *)
 
 (** **** Exercise: 3 stars, standard (CIf_congruence) *)
@@ -770,7 +775,15 @@ Theorem CIf_congruence : forall b b' c1 c1' c2 c2',
   cequiv <{ if b then c1 else c2 end }>
          <{ if b' then c1' else c2' end }>.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  unfold cequiv.
+  intros b b' c1 c1' c2 c2' h1 h2 h3.
+  split; intro h; inversion h; subst.
+  + apply E_IfTrue; [rewrite <- h1 | rewrite <- h2]; assumption.
+  + apply E_IfFalse; [rewrite <- h1 | rewrite <- h3]; assumption.
+  + apply E_IfTrue; [rewrite h1 | rewrite h2]; assumption.
+  + apply E_IfFalse; [rewrite h1 | rewrite h3]; assumption.
+Qed.
+
 (** [] *)
 
 (** For example, here are two programs and a proof of their
