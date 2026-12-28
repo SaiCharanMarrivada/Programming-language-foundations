@@ -1204,48 +1204,17 @@ Theorem fold_constants_bexp_sound:
   btrans_sound fold_constants_bexp.
 Proof.
   unfold btrans_sound. intros b. unfold bequiv. intros st.
-  induction b;
-    (* true and false are immediate *)
-    try reflexivity.
-  - (* BEq *)
-    simpl.
-    remember (fold_constants_aexp a1) as a1' eqn:Heqa1'.
-    remember (fold_constants_aexp a2) as a2' eqn:Heqa2'.
-    replace (aeval st a1) with (aeval st a1') by
-       (subst a1'; rewrite <- fold_constants_aexp_sound; reflexivity).
-    replace (aeval st a2) with (aeval st a2') by
-       (subst a2'; rewrite <- fold_constants_aexp_sound; reflexivity).
-    destruct a1'; destruct a2'; try reflexivity.
-    (* The only interesting case is when both a1 and a2
-       become constants after folding *)
-      simpl. destruct (n =? n0); reflexivity.
-  - (* BNeq *)
-    simpl.
-    remember (fold_constants_aexp a1) as a1' eqn:Heqa1'.
-    remember (fold_constants_aexp a2) as a2' eqn:Heqa2'.
-    replace (aeval st a1) with (aeval st a1') by
-       (subst a1'; rewrite <- fold_constants_aexp_sound; reflexivity).
-    replace (aeval st a2) with (aeval st a2') by
-       (subst a2'; rewrite <- fold_constants_aexp_sound; reflexivity).
-    destruct a1'; destruct a2'; try reflexivity.
-    (* The only interesting case is when both a1 and a2
-       become constants after folding *)
-      simpl. destruct (n =? n0); reflexivity.
-  - (* BLe *)
-    (* FILL IN HERE *) admit.
-  - (* BGt *)
-    (* FILL IN HERE *) admit.
-  - (* BNot *)
-    simpl. remember (fold_constants_bexp b) as b' eqn:Heqb'.
-    rewrite IHb.
-    destruct b'; reflexivity.
-  - (* BAnd *)
-    simpl.
-    remember (fold_constants_bexp b1) as b1' eqn:Heqb1'.
-    remember (fold_constants_bexp b2) as b2' eqn:Heqb2'.
-    rewrite IHb1. rewrite IHb2.
-    destruct b1'; destruct b2'; reflexivity.
-(* FILL IN HERE *) Admitted.
+  induction b; try reflexivity; simpl;
+  try rewrite (fold_constants_aexp_sound a1 st), (fold_constants_aexp_sound a2 st);
+  try destruct (fold_constants_aexp a1) eqn:a1';
+  try destruct (fold_constants_aexp a2) eqn:a2';
+  simpl; try destruct (n =? n0); try destruct (n <=? n0);
+  try reflexivity.
+  (** Only [BNot] and [BAnd] use induction hypotheses *)
+  + destruct (fold_constants_bexp b) eqn:b'; rewrite IHb; reflexivity.
+  + destruct (fold_constants_bexp b1) eqn:b1'; destruct (fold_constants_bexp b2) eqn:b2';
+    rewrite IHb1, IHb2; reflexivity.
+Qed.
 (** [] *)
 
 (** **** Exercise: 3 stars, standard (fold_constants_com_sound)
