@@ -179,8 +179,9 @@ Proof.
   intros c st st'.
   split.
   + intro h.
-    inversion h; subst.
-    inversion H4; subst.
+    (* Check E_Seq. *)
+    inversion h as [ | | c1 c2 st1 st2 st3 h1 h2 | | | | ]; subst.
+    inversion h2; subst.
     assumption.
   + intro h. repeat econstructor; assumption.
 Qed.
@@ -277,13 +278,14 @@ Theorem if_false : forall b c1 c2,
     c2.
 Proof.
   intros b c1 c2 h_false.
+  intros st st'.
   split; intro h.
   - unfold bequiv in h_false.
     inversion h; subst. 
     + rewrite (h_false st) in *.
       discriminate.
     + assumption.
-  - apply E_IfFalse; auto.
+  - auto using E_IfFalse. 
 Qed.
 (** [] *)
 
@@ -302,8 +304,10 @@ Proof.
   - inversion h; subst; [ apply E_IfFalse | apply E_IfTrue ]; auto;
     [ replace false with (negb true) by reflexivity |
       replace true with (negb false) by reflexivity ]; apply (f_equal negb); auto.
-  - inversion h; subst; [ apply E_IfFalse | apply E_IfTrue ]; auto;
-    apply (f_equal negb) in H4; simpl in H4; rewrite negb_involutive in H4;
+      (* Print E_IfFalse. *)
+  - inversion h as [| | | st1 st2 b' c1' c2' h1 h2 | st1 st2 b' c1' c2' h1 h2 | | ]; subst;
+    [ apply E_IfFalse | apply E_IfTrue ]; auto;
+    apply (f_equal negb) in h1; simpl in h1; rewrite negb_involutive in h1;
     assumption.
 Qed.
 
@@ -410,7 +414,7 @@ Theorem while_true : forall b c,
     <{ while true do skip end }>.
 Proof.
   unfold bequiv.
-  intros b c h.
+  intros b c h st st'.
   split; intro h1.
   + inversion h1; subst; auto.
     - simpl in h. specialize (h st'). rewrite h in *. discriminate.
@@ -458,7 +462,14 @@ Proof.
 Theorem seq_assoc : forall c1 c2 c3,
   cequiv <{(c1;c2);c3}> <{c1;(c2;c3)}>.
 Proof.
-Admitted.
+  intros c1 c2 c3.
+  split; intro h.
+  (* Print E_Seq. *)
+  + inversion h as [ | | c1' c2' st1 st2 st3 h1 h2 | | | | ]; subst; inversion h1; subst.
+    eapply E_Seq; try eapply E_Seq; eassumption.
+  + inversion h as [ | | c1' c2' st1 st2 st3 h1 h2 | | | | ]; subst; inversion h2; subst.
+    eapply E_Seq; try eapply E_Seq; eassumption.
+Qed.
 (** [] *)
 
 (** Proving program properties involving assignments is one place
@@ -488,7 +499,7 @@ Theorem assign_aequiv : forall (X : string) (a : aexp),
   aequiv <{ X }> a ->
   cequiv <{ skip }> <{ X := a }>.
 Proof.
-  intros X a h.
+  intros X a h st st'.
   unfold aequiv.
   split; intro h1.
   + inversion h1; subst.
