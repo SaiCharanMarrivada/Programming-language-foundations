@@ -1245,7 +1245,12 @@ Proof.
       apply trans_cequiv with c2; try assumption.
       apply if_false; assumption.
   - (* while *)
-    (* FILL IN HERE *) Admitted.
+    destruct (fold_constants_bexp b) eqn:b';
+    try (apply CWhile_congruence; try assumption; intro st; 
+      rewrite fold_constants_bexp_sound, b'; reflexivity).
+    + apply while_true. intro st. rewrite fold_constants_bexp_sound, b'. reflexivity.
+    + apply while_false. intro st. rewrite fold_constants_bexp_sound, b'. reflexivity.
+Qed.
 (** [] *)
 
 (* ================================================================= *)
