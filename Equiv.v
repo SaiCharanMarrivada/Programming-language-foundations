@@ -1335,14 +1335,30 @@ Fixpoint optimize_0plus_bexp (b : bexp) : bexp :=
     end
   end. 
 
-Fixpoint optimize_0plus_com (c : com) : com
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint optimize_0plus_com (c : com) : com :=
+  match c with
+  | <{ skip }> => <{ skip }>
+  | <{ x := a }> => <{ x := optimize_0plus_aexp a }>
+  | <{ c1; c2 }> => <{ optimize_0plus_com c1; optimize_0plus_com c2 }>
+  | <{ if b then c1 else c2 end }> =>
+    match optimize_0plus_bexp b with
+    | <{ true }> => optimize_0plus_com c1
+    | <{ false }> => optimize_0plus_com c2
+    | b' => <{ if b' then optimize_0plus_com c1 else optimize_0plus_com c2 end }>
+    end
+  | <{ while b do body end }> =>
+    match optimize_0plus_bexp b with
+    | <{ false }> => <{ skip }>
+    | <{ true }> => <{ while true do skip end }>
+    | b' => <{ while b' do optimize_0plus_com body end }>
+    end
+  end.
 
 Example test_optimize_0plus:
     optimize_0plus_com
        <{ while X <> 0 do X := 0 + X - 1 end }>
   =    <{ while X <> 0 do X := X - 1 end }>.
-Proof. Admitted.
+Proof. reflexivity. Qed.
 
 (** Prove that these three functions are sound, as we did for
     [fold_constants_*].  Make sure you use the congruence lemmas in the
@@ -1376,7 +1392,21 @@ Qed.
 Theorem optimize_0plus_com_sound :
   ctrans_sound optimize_0plus_com.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  unfold ctrans_sound, cequiv.
+  intros c. 
+  induction c as [ | | c1 ih1 c2 ih2 | b c1 ih1 c2 ih2 | b body ih ]; intros st st';
+  simpl; try reflexivity.
+  + apply CAsgn_congruence, optimize_0plus_aexp_sound.
+  + apply CSeq_congruence; assumption.
+  + destruct (optimize_0plus_bexp b) eqn:b'; try (apply CIf_congruence; auto);
+    pose proof (optimize_0plus_bexp_sound b) as h; rewrite b' in h; auto.
+    - rewrite <- ih1. apply if_true; auto.
+    - rewrite <- ih2. apply if_false; auto.
+  + destruct (optimize_0plus_bexp b) eqn:b';
+    pose proof (optimize_0plus_bexp_sound b) as h; rewrite b' in h; auto;
+    try apply while_true; try apply while_false; try apply CWhile_congruence;
+    try rewrite ih; auto.
+Qed.
 
 (** Finally, let's define a compound optimizer on commands that first
     folds constants (using [fold_constants_com]) and then eliminates
@@ -1389,7 +1419,11 @@ Definition optimizer (c : com) := optimize_0plus_com (fold_constants_com c).
 Theorem optimizer_sound :
   ctrans_sound optimizer.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros c.
+  eapply trans_cequiv.
+  + apply fold_constants_com_sound.
+  + apply optimize_0plus_com_sound.
+Qed.
 (** [] *)
 
 (* ################################################################# *)
