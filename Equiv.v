@@ -1203,17 +1203,18 @@ Proof.
 Theorem fold_constants_bexp_sound:
   btrans_sound fold_constants_bexp.
 Proof.
-  unfold btrans_sound. intros b. unfold bequiv. intros st.
-  induction b; try reflexivity; simpl;
+  unfold btrans_sound. intros b'. unfold bequiv. intros st.
+  elim b'; [ | | intros a1 a2..| intros b ih | intros b1 ih1 b2 ih2 ];
+  try reflexivity; simpl;
   try rewrite (fold_constants_aexp_sound a1 st), (fold_constants_aexp_sound a2 st);
   try destruct (fold_constants_aexp a1) eqn:a1';
   try destruct (fold_constants_aexp a2) eqn:a2';
-  simpl; try destruct (n =? n0); try destruct (n <=? n0);
+  simpl; try destruct (_ =? _); try destruct (_ <=? _);
   try reflexivity.
   (** Only [BNot] and [BAnd] use induction hypotheses *)
-  + destruct (fold_constants_bexp b) eqn:b'; rewrite IHb; reflexivity.
-  + destruct (fold_constants_bexp b1) eqn:b1'; destruct (fold_constants_bexp b2) eqn:b2';
-    rewrite IHb1, IHb2; reflexivity.
+  + destruct (fold_constants_bexp b); rewrite ih; reflexivity.
+  + destruct (fold_constants_bexp b1), (fold_constants_bexp b2);
+    rewrite ih1, ih2; auto.
 Qed.
 (** [] *)
 
@@ -1286,11 +1287,53 @@ Qed.
      optimize_0plus_com
 *)
 
-Fixpoint optimize_0plus_aexp (a : aexp) : aexp
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint optimize_0plus_aexp (a : aexp) : aexp :=
+  match a with
+  | ANum n => ANum n
+  | AId v => AId v
+  | <{ 0 + a2 }> => optimize_0plus_aexp a2
+  | <{ a1 + a2 }> => <{ (optimize_0plus_aexp a1) + (optimize_0plus_aexp a2) }>
+  | <{ a1 - a2 }> => <{ (optimize_0plus_aexp a1) - (optimize_0plus_aexp a2) }>
+  | <{ a1 * a2 }> => <{ (optimize_0plus_aexp a1) * (optimize_0plus_aexp a2) }>
+  end.
 
-Fixpoint optimize_0plus_bexp (b : bexp) : bexp
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint optimize_0plus_bexp (b : bexp) : bexp :=
+  match b with
+  | <{ true }> => <{ true }>
+  | <{ false }> => <{ false }>
+  | <{ a1 = a2 }> =>
+    match optimize_0plus_aexp a1, optimize_0plus_aexp a2 with
+    | ANum n1, ANum n2 => if n1 =? n2 then <{ true }> else <{ false }>
+    | a1', a2' => <{ a1' = a2' }>
+    end
+  | <{ a1 <> a2 }> => 
+    match optimize_0plus_aexp a1, optimize_0plus_aexp a2 with
+    | ANum n1, ANum n2 => if n1 =? n2 then <{ false }> else <{ true }>
+    | a1', a2' => <{ a1' <> a2' }>
+    end
+  | <{ a1 <= a2 }> =>
+    match optimize_0plus_aexp a1, optimize_0plus_aexp a2 with
+    | ANum n1, ANum n2 => if n1 <=? n2 then <{ true }> else <{ false }>
+    | a1', a2' => <{ a1' <= a2' }>
+    end
+  | <{ a1 > a2 }> =>
+    match optimize_0plus_aexp a1, optimize_0plus_aexp a2 with
+    | ANum n1, ANum n2 => if n1 <=? n2 then <{ false }> else <{ true }>
+    | a1', a2' => <{ a1' > a2' }>
+    end
+  | <{ b1 && b2 }> =>
+    match optimize_0plus_bexp b1, optimize_0plus_bexp b2 with
+    | <{ true }>, b' | b', <{ true }> => b'
+    | <{ false }>, _ | _, <{ false }> => <{ false }>
+    | b1', b2' => <{ b1' && b2' }>
+    end
+  | <{ ~b }> =>
+    match optimize_0plus_bexp b with
+    | <{ false }> => <{ true }>
+    | <{ true }> => <{ false }>
+    | b' => <{ ~b' }>
+    end
+  end. 
 
 Fixpoint optimize_0plus_com (c : com) : com
   (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
@@ -1299,8 +1342,7 @@ Example test_optimize_0plus:
     optimize_0plus_com
        <{ while X <> 0 do X := 0 + X - 1 end }>
   =    <{ while X <> 0 do X := X - 1 end }>.
-Proof.
-  (* FILL IN HERE *) Admitted.
+Proof. Admitted.
 
 (** Prove that these three functions are sound, as we did for
     [fold_constants_*].  Make sure you use the congruence lemmas in the
@@ -1309,12 +1351,27 @@ Proof.
 Theorem optimize_0plus_aexp_sound:
   atrans_sound optimize_0plus_aexp.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  unfold atrans_sound.
+  intros a st.
+  induction a as [ | | a1 ih1 a2 ih2 | a1 ih1 a2 ih2 | a1 ih1 a2 ih2 ]; simpl; auto.
+  (* Only [<{0 + a2}>], [<{a1 + a2}>] cases remain *)
+  destruct a1 as [n | | | | ]; try destruct n; simpl; auto.
+Qed.
+
 
 Theorem optimize_0plus_bexp_sound :
   btrans_sound optimize_0plus_bexp.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  unfold btrans_sound, bequiv.
+  intros b st.
+  induction b as [ | | a1 a2 | a1 a2 | a1 a2 | a1 a2 | b ih | b1 ih1 b2 ih2 ]; simpl;
+  try rewrite (optimize_0plus_aexp_sound a1 st), (optimize_0plus_aexp_sound a2 st);
+  try destruct (optimize_0plus_aexp a1); try destruct (optimize_0plus_aexp a2); simpl;
+  try destruct (_ =? _); try destruct (_ <=? _); simpl;
+  try destruct (optimize_0plus_bexp b); try rewrite ih; auto.
+  destruct (optimize_0plus_bexp b1); destruct (optimize_0plus_bexp b2); rewrite ih1, ih2;
+  simpl; auto using andb_true_r, andb_false_r.
+Qed.
 
 Theorem optimize_0plus_com_sound :
   ctrans_sound optimize_0plus_com.
