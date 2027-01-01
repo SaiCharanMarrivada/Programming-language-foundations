@@ -1570,11 +1570,18 @@ Lemma aeval_weakening : forall x st a ni,
   var_not_used_in_aexp x a ->
   aeval (x !-> ni ; st) a = aeval st a.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros x st a ni h.
+  induction h; simpl; auto using t_update_neq.
+Qed.
 
 (** Using [var_not_used_in_aexp], formalize and prove a correct version
     of [subst_equiv_property]. *)
 
+Theorem better_subst_equiv : forall x1 x2 a1 a2,
+  var_not_used_in_aexp x1 a1 ->
+    cequiv <{ x1 := a1; x2 := a2 }> <{ x1 := a1; x2 := subst_aexp x1 a1 a2 }>.
+Proof.
+Admitted.
 (* FILL IN HERE
 
     [] *)
@@ -1586,7 +1593,11 @@ Proof.
 Theorem inequiv_exercise:
   ~ cequiv <{ while true do skip end }> <{ skip }>.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros h.
+  apply (while_true_nonterm <{ true }> <{ skip }> empty_st empty_st).
+  + apply refl_bequiv.
+  + apply h. constructor.
+Qed.
 (** [] *)
 
 (* ################################################################# *)
@@ -1704,8 +1715,8 @@ Inductive ceval : com -> state -> state -> Prop :=
       st  =[ c ]=> st' ->
       st' =[ while b do c end ]=> st'' ->
       st  =[ while b do c end ]=> st''
-(* FILL IN HERE *)
-
+  | E_Havoc : forall st x n,
+      st =[ havoc x ]=> (x !-> n; st)
   where "st =[ c ]=> st'" := (ceval c st st').
 
 (** As a sanity check, the following claims should be provable for
@@ -1713,12 +1724,14 @@ Inductive ceval : com -> state -> state -> Prop :=
 
 Example havoc_example1 : empty_st =[ havoc X ]=> (X !-> 0).
 Proof.
-(* FILL IN HERE *) Admitted.
+  constructor.
+Qed.
 
 Example havoc_example2 :
   empty_st =[ skip; havoc Z ]=> (Z !-> 42).
 Proof.
-(* FILL IN HERE *) Admitted.
+  repeat econstructor.
+Qed.
 
 (* Do not modify the following line: *)
 Definition manual_grade_for_Check_rule_for_HAVOC : option (nat*string) := None.
@@ -1751,9 +1764,11 @@ Proof.
   (* Hint: You may want to use [t_update_permute] at some point,
      in which case you'll probably be left with [X <> Y] as a
      hypothesis. You can use [discriminate] to discharge this. *)
-  (* FILL IN HERE *) Admitted.
-(** [] *)
-
+  left.
+  unfold pXY, pYX.
+  intros st st'.
+  split; intro h.
+Admitted.
 (** **** Exercise: 4 stars, standard, optional (havoc_copy)
 
     Are the following two programs equivalent? *)
@@ -1806,12 +1821,26 @@ Definition p2 : com :=
 
 Lemma p1_may_diverge : forall st st', st X <> 0 ->
   ~ st =[ p1 ]=> st'.
-Proof. (* FILL IN HERE *) Admitted.
+Proof.
+  unfold p1.
+Admitted.
 
 Lemma p2_may_diverge : forall st st', st X <> 0 ->
   ~ st =[ p2 ]=> st'.
 Proof.
-(* FILL IN HERE *) Admitted.
+  unfold p2.
+  intros st st' h1 h2.
+  remember (<{ while ~ X = 0 do skip end }>) as p2' eqn:loop.
+  (* Check E_WhileTrue. *)
+  induction h2 as [ | | | | | | st1 st2 st3 b c h' h2 ih1 h3 ih2 |]; try discriminate loop.
+  + inversion loop; subst. simpl in *.
+    rewrite <- eqb_neq in h1.
+    rewrite h1 in *.
+    discriminate.
+  + inversion loop; subst.
+    inversion h2; subst.
+    apply ih2; assumption || reflexivity.
+Qed.
 (** [] *)
 
 (** **** Exercise: 4 stars, advanced (p1_p2_equiv)
@@ -1820,7 +1849,16 @@ Proof.
     equivalent. *)
 
 Theorem p1_p2_equiv : cequiv p1 p2.
-Proof. (* FILL IN HERE *) Admitted.
+Proof.
+  intros st st'.
+  destruct (st X =? 0) eqn:x.
+  + assert (h1: beval st <{ ~(X = 0) }> = false) by
+    (simpl; rewrite x; reflexivity).
+    split; intro h; inversion h; subst; try (apply E_WhileFalse; assumption);
+    rewrite h1 in *; discriminate.
+  + rewrite eqb_neq in x. split; intro h;
+    [destruct (p1_may_diverge _ _ x h) | destruct (p2_may_diverge _ _ x h)].
+Qed.
 (** [] *)
 
 (** **** Exercise: 4 stars, advanced (p3_p4_inequiv)
