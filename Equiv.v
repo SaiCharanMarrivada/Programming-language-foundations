@@ -1767,8 +1767,13 @@ Proof.
   left.
   unfold pXY, pYX.
   intros st st'.
-  split; intro h.
-Admitted.
+  split; intro h;
+  inversion h as [| | c1 c2 st1 st2 st3 h1 h2 | | | | |]; subst;
+  inversion h1; subst;
+  inversion h2; subst;
+  rewrite t_update_permute by discriminate;
+  repeat econstructor.
+Qed.
 (** **** Exercise: 4 stars, standard, optional (havoc_copy)
 
     Are the following two programs equivalent? *)
@@ -1785,7 +1790,25 @@ Definition pcopy :=
 
 Theorem ptwice_cequiv_pcopy :
   cequiv ptwice pcopy \/ ~cequiv ptwice pcopy.
-Proof. (* FILL IN HERE *) Admitted.
+Proof. 
+  right.
+  intro h.
+  unfold cequiv in h.
+  specialize (h empty_st).
+  assert (h1: empty_st =[ptwice]=> (Y !-> 3; X !-> 2; empty_st)).
+  {
+    unfold ptwice. repeat econstructor.
+  }
+  apply h in h1.
+  inversion h1 as [| | c1 c2 st1 st2 st3 h1' h2' | | | | | ]; subst.
+  inversion h1' as [| | | | | | | ? X n]; subst.
+  assert (h3: (Y !-> n; X !-> n) = (Y !-> 3; X !-> 2)).
+  { inversion h2'; subst. simpl in *. rewrite t_update_eq in *. reflexivity. }
+  pose proof (f_equal (fun st => st Y) h3) as hy.
+  pose proof (f_equal (fun st => st X) h3) as hx.
+  cbn in hx, hy.
+  lia.
+Qed.
 (** [] *)
 
 (** The definition of program equivalence we are using here has some
@@ -1823,7 +1846,22 @@ Lemma p1_may_diverge : forall st st', st X <> 0 ->
   ~ st =[ p1 ]=> st'.
 Proof.
   unfold p1.
-Admitted.
+  intros st st' h1 h2.
+  remember (<{ while ~ X = 0 do havoc Y; X := X + 1 end }>) as p2' eqn:loop.
+  induction h2 as [ | | | | | | st1 st2 st3 b c h' h2 ih1 h3 ih2 |]; try discriminate loop.
+  + inversion loop; subst. simpl in *.
+    rewrite <- eqb_neq in h1.
+    rewrite h1 in *.
+    discriminate.
+  + inversion loop; subst.
+    apply ih2; try reflexivity.
+    inversion h2 as [| | c1 c2 st1' st2' st3' h1' h2' | | | | |]; subst.
+    inversion h2'; subst.
+    simpl.
+    inversion h1'; subst.
+    intro h.
+    rewrite t_update_eq, t_update_neq in h; lia.
+Qed.
 
 Lemma p2_may_diverge : forall st st', st X <> 0 ->
   ~ st =[ p2 ]=> st'.
@@ -1901,7 +1939,35 @@ Definition p6 : com :=
   <{ X := 1 }>.
 
 Theorem p5_p6_equiv : cequiv p5 p6.
-Proof. (* FILL IN HERE *) Admitted.
+Proof.
+  intros st st'.
+  split; intro h.
+  + unfold p5 in h.
+    remember (<{ while X <> 1 do havoc X end }>) as p5' eqn:loop.
+    induction h as [ | | | | | b st c h | st1 st2 st3 b c h' h2 ih1 h3 ih2 |];
+    try discriminate loop.
+    - inversion loop; subst. simpl in *. apply (f_equal negb) in h.
+      rewrite negb_involutive in h. simpl in h. rewrite eqb_eq in h.
+      rewrite <- t_update_same with (x := X), h.
+      constructor. reflexivity.
+    - inversion loop; subst. clear loop.
+      inversion h2; subst.
+      specialize (ih2 Logic.eq_refl).
+      inversion ih2; subst.
+      simpl.
+      rewrite t_update_shadow.
+      constructor. reflexivity.
+  + inversion h; subst. 
+    destruct (st X =? 1) eqn:hx.
+    - rewrite eqb_eq in hx.
+      simpl. rewrite <- hx, t_update_same.
+      apply E_WhileFalse.
+      simpl. rewrite hx. reflexivity.
+    - simpl. eapply E_WhileTrue.
+      * simpl. rewrite hx. reflexivity.
+      * econstructor.
+      * econstructor. simpl. reflexivity. 
+Qed.
 (** [] *)
 
 End Himp.
@@ -1922,7 +1988,13 @@ Theorem swap_noninterfering_assignments: forall l1 l2 a1 a2,
     <{ l1 := a1; l2 := a2 }>
     <{ l2 := a2; l1 := a1 }>.
 Proof.
-(* FILL IN HERE *) Admitted.
+  intros l1 l2 a1 a2 h1 h2 h3.
+  intros st st'.
+  split; intro h.
+  + eapply E_Seq.
+
+
+Admitted.
 (** [] *)
 
 (** **** Exercise: 4 stars, standard, optional (for_while_equiv)
