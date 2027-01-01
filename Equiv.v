@@ -1990,11 +1990,17 @@ Theorem swap_noninterfering_assignments: forall l1 l2 a1 a2,
 Proof.
   intros l1 l2 a1 a2 h1 h2 h3.
   intros st st'.
-  split; intro h.
-  + eapply E_Seq.
-
-
-Admitted.
+  assert (l2 <> l1) by congruence.
+  split; intro h;
+  inversion h as [| | c1 c2 st1 st2 st3 h1' h2' | | | | ]; subst;
+  inversion h1'; subst;
+  inversion h2'; subst;
+  rewrite aeval_weakening by assumption;
+  rewrite t_update_permute by assumption;
+  repeat econstructor;
+  rewrite aeval_weakening by assumption;
+  reflexivity.
+Qed.
 (** [] *)
 
 (** **** Exercise: 4 stars, standard, optional (for_while_equiv)
