@@ -2065,21 +2065,47 @@ Definition capprox (c1 c2 : com) : Prop := forall (st st' : state),
 (** Find two programs [c3] and [c4] such that neither approximates
     the other. *)
 
-Definition c3 : com
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
-Definition c4 : com
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Definition c3 : com :=
+  <{ X := 1 }>.
+
+Definition c4 : com :=
+  <{ X := 2 }>.
 
 Theorem c3_c4_different : ~ capprox c3 c4 /\ ~ capprox c4 c3.
-Proof. (* FILL IN HERE *) Admitted.
+Proof.
+  split; intro h.
+  + assert (h1 : empty_st =[c3]=> (X !-> 1)) by repeat econstructor.
+    assert (h2 : (X !-> 2) = (X !-> 1)).
+    {
+      apply h in h1.
+      inversion h1; subst.
+      reflexivity.
+    }
+    apply (f_equal (fun st => st X)) in h2.
+    discriminate.
+  + assert (h1 : empty_st =[c4]=> (X !-> 2)) by repeat econstructor.
+    assert (h2 : (X !-> 1) = (X !-> 2)).
+    {
+      apply h in h1.
+      inversion h1; subst.
+      reflexivity.
+    }
+    apply (f_equal (fun st => st X)) in h2.
+    discriminate.
+Qed.
 
 (** Find a program [cmin] that approximates every other program. *)
 
-Definition cmin : com
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Definition cmin : com :=
+  <{ while true do skip end }>.
 
 Theorem cmin_minimal : forall c, capprox cmin c.
-Proof. (* FILL IN HERE *) Admitted.
+Proof. 
+  intros c st st' h.
+  apply while_true_nonterm in h.
+  + destruct h.
+  + apply refl_bequiv.
+Qed.
 
 (** Finally, find a non-trivial property which is preserved by
     program approximation (when going from left to right). *)
