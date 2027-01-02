@@ -1917,7 +1917,21 @@ Definition p4 : com :=
      Z := 1 }>.
 
 Theorem p3_p4_inequiv : ~ cequiv p3 p4.
-Proof. (* FILL IN HERE *) Admitted.
+Proof.
+  intro h.
+  assert (h1: (X !-> 1) =[ p3 ]=> (Z !-> 2; X !-> 0; Z !-> 1; X !-> 1))
+  by repeat econstructor.
+  apply h in h1.
+  inversion h1 as [ | | c1 c2 st1 st2 st3 h1' h2' | | | | | ]; subst.
+  inversion h1'; subst.
+  assert (h3 : (Z !-> 1; X !-> 0; X !-> 1) = (Z !-> 2; X !-> 0; Z !-> 1; X !-> 1)).
+  {
+    inversion h2'; subst.
+    reflexivity.
+  }
+  pose proof (f_equal (fun st => st Z) h3) as hz.
+  discriminate.
+Qed.
 (** [] *)
 
 (** **** Exercise: 5 stars, advanced, optional (p5_p6_equiv)
